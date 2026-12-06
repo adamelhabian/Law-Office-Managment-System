@@ -14,8 +14,8 @@ The system helps the office manage clients and their legal cases in one place.
 - **PHP:** Handle backend logic and database operations.
 - **PostgreSQL:** Store clients and cases data.
 - **Supabase:** Provide the PostgreSQL database.
-- **PDO:** Connect PHP to the database.
-- **Composer:** Manage PHP dependencies.
+- **PDO:** Connect PHP to PostgreSQL.
+- **Git & GitHub:** Manage and share project code.
 
 ## Project Structure
 
@@ -56,41 +56,15 @@ project/
 └── README.md
 ```
 
-## File Description
+## Architecture
 
-### Frontend
+The project uses a simple MVC architecture.
 
-| File           | Description                                    |
-| -------------- | ---------------------------------------------- |
-| `index.html`   | Main dashboard page.                           |
-| `clients.html` | Display and manage clients.                    |
-| `cases.html`   | Display and manage cases.                      |
-| `style.css`    | Website design and styles.                     |
-| `main.js`      | Handle user interactions and backend requests. |
+- **Model:** Handles database operations.
+- **View:** Displays the user interface.
+- **Controller:** Handles requests and application logic.
 
-### Backend
-
-| File                      | Description                            |
-| ------------------------- | -------------------------------------- |
-| `database.php`            | Connect PHP to the database.           |
-| `Client.php`              | Handle client database operations.     |
-| `CaseModel.php`           | Handle case database operations.       |
-| `DashboardController.php` | Handle dashboard requests and data.    |
-| `ClientController.php`    | Handle client requests.                |
-| `CaseController.php`      | Handle case requests.                  |
-| `index.php`               | Main entry point for backend requests. |
-
-### Other Files
-
-| File            | Description                                     |
-| --------------- | ----------------------------------------------- |
-| `schema.sql`    | Create the database tables.                     |
-| `.env`          | Store private database credentials.             |
-| `.env.example`  | Provide an example of environment variables.    |
-| `.gitignore`    | Exclude private and unnecessary files from Git. |
-| `composer.json` | Define PHP dependencies.                        |
-| `composer.lock` | Store exact dependency versions.                |
-| `README.md`     | Describe the project and setup instructions.    |
+The frontend communicates with the PHP backend using HTTP requests and JSON responses.
 
 ## Database Schema
 
@@ -158,42 +132,283 @@ Stores information about legal cases.
 - Update case status.
 - View case details.
 
-## Architecture
+---
 
-The project uses a simple MVC architecture.
+# Team Setup Guide
 
-- **Model:** Handles database operations.
-- **View:** Displays the user interface.
-- **Controller:** Handles requests and application logic.
+Follow these steps to run the project on your local computer and connect it to the shared Supabase database.
 
-The frontend communicates with the PHP backend using HTTP requests and JSON responses.
+## 1. Clone the Repository
 
-## Environment Setup
+Open your terminal and run:
 
-1. Create a Supabase project.
-2. Open the SQL Editor in Supabase.
-3. Run the SQL commands from `database/schema.sql`.
-4. Copy `.env.example` and rename the copy to `.env`.
-5. Add your Supabase database credentials to `.env`.
+```bash
+git clone YOUR_REPOSITORY_URL
+```
 
-## Dependencies Installation
+Move into the project folder:
 
-The project uses Composer to manage PHP dependencies.
+```bash
+cd Law-Office-Management-System
+```
 
-Run the following command in the project root:
+## 2. Install PHP
+
+We use XAMPP to run PHP locally.
+
+1. Download XAMPP from [Apache Friends](https://www.apachefriends.org/).
+2. Install XAMPP.
+3. Make sure PHP is available in:
+
+```text
+C:\xampp\php\php.exe
+```
+
+### Add PHP to PATH (Recommended)
+
+Add this folder to your Windows Environment Variables:
+
+```text
+C:\xampp\php
+```
+
+Restart VS Code after updating PATH.
+
+Check PHP installation:
+
+```powershell
+php -v
+```
+
+If PHP is not recognized, use its full path:
+
+```powershell
+C:\xampp\php\php.exe -v
+```
+
+## 3. Enable PostgreSQL Extension
+
+PHP needs the PostgreSQL PDO extension to connect to Supabase.
+
+1. Open:
+
+```text
+C:\xampp\php\php.ini
+```
+
+2. Find these lines:
+
+```ini
+;extension=pdo_pgsql
+;extension=pgsql
+```
+
+3. Remove the semicolons:
+
+```ini
+extension=pdo_pgsql
+extension=pgsql
+```
+
+4. Save the file.
+
+Check that the following files exist:
+
+```text
+C:\xampp\php\ext\php_pdo_pgsql.dll
+C:\xampp\php\ext\php_pgsql.dll
+```
+
+Verify the extensions:
+
+```powershell
+php -m | findstr /i "PDO pdo_pgsql pgsql"
+```
+
+Expected output:
+
+```text
+PDO
+pdo_pgsql
+pgsql
+```
+
+If PHP is not in PATH, use:
+
+```powershell
+C:\xampp\php\php.exe -m | findstr /i "PDO pdo_pgsql pgsql"
+```
+
+## 4. Get Access to Supabase
+
+Ask the project owner to invite you to the Supabase project.
+
+1. Open [Supabase Dashboard](https://supabase.com/dashboard).
+2. Sign in using your invited account.
+3. Open the Law Office Management System project.
+
+## 5. Get Database Connection Details
+
+Inside the Supabase project:
+
+1. Click **Connect**.
+2. Find the database connection options.
+3. Select **Session Pooler**.
+4. Get the following connection details:
+
+- Host
+- Port
+- Database name
+- User
+- Password
+
+Use the connection details provided by the project owner.
+
+**Important:** Never share database passwords in public GitHub repositories or commit them to Git.
+
+## 6. Configure Environment Variables
+
+The project uses a `.env` file to store database credentials.
+
+In the project root, you will find:
+
+```text
+.env.example
+```
+
+Create your own `.env` file by copying it.
+
+Using PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Open `.env` and add the connection details:
+
+```env
+DB_HOST=your_supabase_host
+DB_PORT=5432
+DB_NAME=postgres
+DB_USER=your_supabase_user
+DB_PASSWORD=your_database_password
+```
+
+Replace the example values with the actual credentials provided by the project owner.
+
+**Important:**
+
+- Keep `.env` in the project root.
+- Never commit `.env` to GitHub.
+- Do not modify `.env.example` with your private credentials.
+- Each team member must create their own local `.env` file.
+
+## 7. Test the Database Connection
+
+Before running the application, make sure the PHP connection works.
+
+Create a temporary file:
+
+```text
+backend/test_connection.php
+```
+
+Add this code:
+
+```php
+<?php
+
+require_once __DIR__ . '/config/database.php';
+
+try {
+    $database = new Database();
+    $connection = $database->connect();
+
+    echo "Successfully connected to Supabase!";
+
+} catch (Exception $e) {
+    echo "Connection failed: " . $e->getMessage();
+}
+```
+
+Open the VS Code terminal in the project root and run:
+
+```powershell
+php backend/test_connection.php
+```
+
+If PHP is not in PATH:
+
+```powershell
+C:\xampp\php\php.exe backend/test_connection.php
+```
+
+Expected result:
+
+```text
+Successfully connected to Supabase!
+```
+
+After the test succeeds, delete `backend/test_connection.php`.
+
+## 8. Run the Project
+
+Open the terminal in the project root and run:
+
+```powershell
+php -S localhost:8000
+```
+
+If PHP is not in PATH:
+
+```powershell
+C:\xampp\php\php.exe -S localhost:8000
+```
+
+Open the frontend in your browser:
+
+```text
+http://localhost:8000/frontend/index.html
+```
+
+The backend entry point is available at:
+
+```text
+http://localhost:8000/backend/index.php
+```
+
+Keep the terminal running while using the application.
+
+Press `Ctrl + C` to stop the PHP development server.
+
+## 9. Composer (When Required)
+
+Composer is PHP's dependency manager.
+
+If the project adds Composer packages, install Composer and run this command from the project root:
 
 ```bash
 composer install
 ```
 
-Composer will install the required packages and generate the `vendor/` directory.
+This installs the dependencies defined in `composer.json`.
 
-## Run the Project
+The current database connection uses PHP's built-in `parse_ini_file()` function, so Composer is not required just to connect to Supabase.
 
-1. Make sure PHP and Composer are installed.
-2. Enable the PDO PostgreSQL extension (`pdo_pgsql`).
-3. Install dependencies using `composer install`.
-4. Configure your database credentials in `.env`.
-5. Start the PHP backend using a local PHP server.
-6. Run the frontend using a local development server.
-7. Open the frontend in your browser.
+## 10. Team Database Rules
+
+- All team members work with the same Supabase database.
+- Each member runs the project locally.
+- Changes to the shared database are visible to all team members.
+- Do not modify or delete database tables without coordinating with the team.
+- Never commit `.env` or share database passwords through GitHub.
+- Use Git branches when working on different features.
+
+---
+
+## Important Notes
+
+- Make sure PHP and `pdo_pgsql` are installed and enabled.
+- Make sure your `.env` file contains valid Supabase credentials.
+- Do not upload private credentials to GitHub.
+- Contact the project owner if you cannot access the Supabase project or database.
