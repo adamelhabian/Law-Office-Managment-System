@@ -152,7 +152,7 @@ function openClientForm(id) {
     <div class="form-row"><label for="fCaseTitle">Case Title *</label><input id="fCaseTitle" maxlength="200"><div class="error-text" id="eCaseTitle"></div></div>
     <div class="form-row"><label for="fCaseDesc">Description</label><textarea id="fCaseDesc" rows="2"></textarea></div>
     <div class="form-row"><label for="fCaseStatus">Status</label><select id="fCaseStatus"><option>Pending</option><option>In Progress</option><option>Closed</option></select></div>
-    <div class="form-row"><label>Case Date</label><input type="date" id="fCaseDate"></div>`}
+    <div class="form-row"><label for="fCaseDate">Case Date</label><input type="date" id="fCaseDate"></div>`}
     <div class="modal-actions">
       <button class="btn btn-light" onclick="closeModal()">Cancel</button>
       <button class="btn" onclick="saveClient(${id || 0})">Save Client</button>
@@ -259,7 +259,7 @@ function openCaseForm(id) {
     <div class="form-row"><label for="fTitle">Case Title *</label><input id="fTitle" maxlength="200" value="${esc(c.title)}"><div class="error-text" id="eTitle"></div></div>
     <div class="form-row"><label for="fDesc">Description</label><textarea id="fDesc" rows="3">${esc(c.description)}</textarea></div>
     <div class="form-row"><label for="fStatus">Status *</label><select id="fStatus">${statusOptions}</select></div>
-    <div class="form-row"><label>Case Date</label><input type="date" id="fDate" value="${c.case_date}"></div>
+    <div class="form-row"><label for="fDate">Case Date</label><input type="date" id="fDate" value="${c.case_date}"></div>
     <div class="form-row"><label for="fClient">Client *</label>
       <select id="fClient"><option value="">-- Select a client --</option>${clientOptions}</select>
       <div class="error-text" id="eClient"></div></div>
