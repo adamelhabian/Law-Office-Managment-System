@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Law Office Management System</title>
+  <link rel="stylesheet" href="fenalcss.css">
+</head>
+<body class="logged-out">
+  <!-- LOGIN PAGE -->
+  <div class="login" id="login">
+    <div class="login-art">
+      <svg viewBox="0 0 200 200" aria-hidden="true">
+        <path d="M70 185 H130"/>
+        <path d="M100 60 V185"/>
+        <circle cx="100" cy="52" r="5"/>
+        <g class="beam">
+          <path d="M40 55 H160"/>
+          <path d="M40 55 L15 115 M40 55 L65 115"/>
+          <path d="M15 115 Q40 140 65 115 Z"/>
+          <path d="M160 55 L135 115 M160 55 L185 115"/>
+          <path d="M135 115 Q160 140 185 115 Z"/>
+        </g>
+      </svg>
+      <h2>Law Office</h2>
+      <p>Every client and every case, organized in one calm place.</p>
+    </div>
+    <div class="login-box">
+      <h1>Sign in</h1>
+      <p class="login-sub">Enter your details to open the case files.</p>
+      <div class="form-row"><label for="loginUser">Username</label><input id="loginUser" autocomplete="username" onkeydown="if(event.key==='Enter')login()"></div>
+      <div class="form-row"><label for="loginPass">Password</label><input id="loginPass" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()"></div>
+      <div class="error-text" id="loginError"></div>
+      <button class="btn login-btn" onclick="login()">Sign in</button>
+      <p class="login-hint">Demo account: username <b>admin</b>, password <b>1234</b></p>
+    </div>
+  </div>
+
+  <div class="sidebar" id="sidebar"></div>
+  <div class="main">
+    <div class="topbar">
+      <h1 id="pageTitle">Dashboard</h1>
+      <div><label for="themeSelect">Theme</label>
+        <select id="themeSelect" onchange="changeTheme(this.value)">
+          <option value="navy">Navy &amp; Gold</option>
+          <option value="sage">Calm Sage</option>
+          <option value="slate">Soft Slate</option>
+        </select>
+        <button class="btn btn-light" style="margin-left:12px" onclick="logout()">Log out</button></div>
+    </div>
+    <div class="content">
+      <div class="view" id="view-dashboard">
+
+      <div class="stats">
+        <div class="stat"><div class="number" id="totalClients">0</div><div class="label">Total Clients</div></div>
+        <div class="stat"><div class="number" id="totalLawyers">0</div><div class="label">Total Lawyers</div></div>
+        <div class="stat"><div class="number" id="totalCases">0</div><div class="label">Total Cases</div></div>
+        <div class="stat"><div class="number" id="pendingCases">0</div><div class="label">Pending Cases</div></div>
+        <div class="stat"><div class="number" id="progressCases">0</div><div class="label">In Progress Cases</div></div>
+        <div class="stat"><div class="number" id="closedCases">0</div><div class="label">Closed Cases</div></div>
+      </div>
+      <div class="card">
+        <h3>Recent Cases</h3>
+        <table>
+          <thead><tr><th>Case ID</th><th>Case Title</th><th>Client Name</th><th>Status</th></tr></thead>
+          <tbody id="recentBody"></tbody>
+        </table>
+      </div>
+      <div class="card" style="margin-top:28px">
+        <h3>Recent Appointments</h3>
+        <table>
+          <thead><tr><th>ID</th><th>Client Name</th><th>Lawyer Name</th><th>Date</th><th>Time</th><th>Status</th></tr></thead>
+          <tbody id="recentApptBody"></tbody>
+        </table>
+      </div>
+</div>
+      <div class="view" id="view-clients">
+
+      <div class="toolbar">
+        <input type="text" id="searchClients" aria-label="Search clients" placeholder="Search by client name..." oninput="renderClients()">
+        <button class="btn" onclick="openClientForm()">+ Add Client</button>
+      </div>
+      <div class="card">
+        <table>
+          <thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Email</th><th>Address</th><th>Actions</th></tr></thead>
+          <tbody id="clientsBody"></tbody>
+        </table>
+      </div>
+</div>
+      <div class="view" id="view-cases">
+
+      <div class="toolbar">
+        <input type="text" id="searchCases" aria-label="Search cases" placeholder="Search by case title..." oninput="renderCases()">
+        <select id="statusFilter" aria-label="Filter by status" onchange="renderCases()">
+          <option value="">All Statuses</option>
+          <option>Pending</option><option>In Progress</option><option>Closed</option>
+        </select>
+        <button class="btn" onclick="openCaseForm()">+ Add Case</button>
+      </div>
+      <div class="card">
+        <table>
+          <thead><tr><th>ID</th><th>Title</th><th>Client</th><th>Case Date</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="casesBody"></tbody>
+        </table>
+      </div>
+</div>
+      <div class="view" id="view-case">
+        <div class="card">
+          <h3>Case Details</h3>
+          <div class="info" id="caseDetails"></div>
+          <div class="modal-actions"><button class="btn" onclick="location.hash='cases'">Back to Cases</button></div>
+        </div>
+      </div>
+      <div class="view" id="view-lawyers">
+        <div class="toolbar">
+          <input type="text" id="searchLawyers" aria-label="Search lawyers" placeholder="Search by lawyer name or ID..." oninput="renderLawyers()">
+          <button class="btn" onclick="openLawyerForm()">+ Add Lawyer</button>
+        </div>
+        <div class="card">
+          <table>
+            <thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Email</th><th>Specialization</th><th>Actions</th></tr></thead>
+            <tbody id="lawyersBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="view" id="view-appointments">
+        <div class="toolbar">
+          <input type="text" id="searchAppointments" aria-label="Search appointments" placeholder="Search by client, lawyer or ID..." oninput="renderAppointments()">
+          <button class="btn" onclick="openAppointmentForm()">+ Add Appointment</button>
+        </div>
+        <div class="card">
+          <table>
+            <thead><tr><th>ID</th><th>Client</th><th>Lawyer</th><th>Case</th><th>Date</th><th>Time</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="appointmentsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="message" id="message"></div>
+  <div class="modal-bg" id="modal"><div class="modal" id="modalBox"></div></div>
+  <script src="fenaljav.js"></script>
+</body>
+</html>

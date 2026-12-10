@@ -1,0 +1,129 @@
+/* ===== 1. THEMES =====
+   To change colors, edit the values below.
+   Each theme only changes these 6 variables. */
+:root, [data-theme="navy"] {          /* Theme 1: Navy & Gold (default) */
+  --primary: #17243A;  --accent: #B89A5A;  --bg: #F5F6F8;
+  --card: #FFFFFF;     --text: #252B36;    --muted: #737B88;
+}
+[data-theme="sage"] {                 /* Theme 2: Calm Sage */
+  --primary: #2F4A43;  --accent: #BFA978;  --bg: #F4F6F3;
+  --card: #FFFFFF;     --text: #26302D;    --muted: #6E7C77;
+}
+[data-theme="slate"] {                /* Theme 3: Soft Slate & Teal */
+  --primary: #3A4A5C;  --accent: #6FA3A0;  --bg: #F3F5F7;
+  --card: #FFFFFF;     --text: #28313B;    --muted: #707B88;
+}
+:root {
+  --border: #E1E4E9;  --danger: #DC3545;  --success: #198754;
+}
+
+/* ===== 2. BASE ===== */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: "Segoe UI", Arial, sans-serif; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; font-weight: 600; }
+button, input, select, textarea { font-family: inherit; font-size: 14px; }
+
+/* ===== 3. LAYOUT (sidebar + top bar + content) ===== */
+.sidebar { width: 230px; background: var(--primary); color: #fff; padding: 24px 0; flex-shrink: 0; }
+.sidebar h2 { font-size: 19px; padding: 0 22px 22px; border-bottom: 1px solid rgba(255,255,255,.15); margin-bottom: 14px; }
+.sidebar a { display: block; color: rgba(255,255,255,.8); text-decoration: none; padding: 12px 22px; border-left: 4px solid transparent; }
+.sidebar a:hover { background: rgba(255,255,255,.08); }
+.sidebar a.active { color: #fff; background: rgba(255,255,255,.1); border-left-color: var(--accent); }
+
+.main { flex: 1; display: flex; flex-direction: column; }
+.topbar { background: var(--card); border-bottom: 3px solid var(--accent); padding: 14px 32px; display: flex; justify-content: space-between; align-items: center; }
+.topbar h1 { font-size: 22px; color: var(--primary); }
+.topbar label { color: var(--muted); font-size: 13px; margin-right: 6px; }
+.content { padding: 28px 32px; }
+
+/* ===== 4. CARDS & TABLES ===== */
+.stats { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; margin-bottom: 28px; }
+.stat { background: var(--card); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 6px; padding: 16px; }
+.stat .number { font-family: Georgia, serif; font-size: 30px; color: var(--primary); }
+.stat .label { color: var(--muted); font-size: 13px; }
+
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 20px; }
+.card h3 { color: var(--primary); margin-bottom: 14px; }
+.toolbar { display: flex; gap: 10px; margin-bottom: 16px; }
+.toolbar input { flex: 1; max-width: 320px; }
+
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; background: var(--bg); color: var(--primary); font-size: 13px; padding: 10px 12px; }
+td { padding: 11px 12px; border-top: 1px solid var(--border); font-size: 14px; }
+td a { color: var(--primary); font-weight: 600; }
+.empty { text-align: center; color: var(--muted); padding: 24px; }
+
+/* ===== 5. FORMS & BUTTONS ===== */
+input, select, textarea { padding: 9px 11px; border: 1px solid var(--border); border-radius: 5px; background: #fff; color: var(--text); }
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+.form-row { margin-bottom: 14px; }
+.form-row label { display: block; margin-bottom: 5px; font-size: 13px; color: var(--muted); }
+.form-row input, .form-row select, .form-row textarea { width: 100%; }
+.error-text { color: var(--danger); font-size: 12px; margin-top: 4px; }
+
+.btn { border: none; border-radius: 5px; padding: 9px 16px; cursor: pointer; background: var(--primary); color: #fff; }
+.btn:hover { opacity: .88; }
+.btn-light { background: #E9ECF0; color: var(--text); }
+.btn-danger { background: var(--danger); }
+.btn-small { padding: 5px 10px; font-size: 12px; margin-right: 4px; }
+
+/* ===== 6. STATUS BADGES ===== */
+.badge { padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+.badge-pending  { background: #FBF1DC; color: #8A5F0A; }
+.badge-progress { background: #E3EEFA; color: #1F5A9E; }
+.badge-closed   { background: #DDF0E5; color: #146C43; }
+
+.badge-cancelled { background: #FBE3E6; color: #A52A36; }
+
+/* ===== 7. POPUP WINDOW (modal) & MESSAGE ===== */
+.modal-bg { display: none; position: fixed; inset: 0; background: rgba(20,25,35,.5); align-items: center; justify-content: center; }
+.modal-bg.open { display: flex; }
+.modal { background: var(--card); border-radius: 8px; padding: 26px; width: 520px; max-height: 90vh; overflow-y: auto; }
+.modal h3 { color: var(--primary); margin-bottom: 18px; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+.info p { margin-bottom: 8px; }
+.info b { color: var(--primary); }
+
+.message { position: fixed; top: 18px; right: 18px; padding: 12px 18px; border-radius: 5px; color: #fff; display: none; z-index: 10; }
+.message.success { background: var(--success); }
+.message.error { background: var(--danger); }
+
+/* ===== 8. LOGIN PAGE ===== */
+.login { display: none; width: 100%; min-height: 100vh; }
+body.logged-out .login { display: flex; }
+body.logged-out .sidebar, body.logged-out .main { display: none; }
+
+.login-art { flex: 1; background: var(--primary); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px; text-align: center; }
+.login-art svg { width: 190px; color: var(--accent); fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 28px; }
+.login-art h2 { font-size: 36px; margin-bottom: 12px; }
+.login-art p { color: rgba(255,255,255,.75); max-width: 320px; line-height: 1.7; }
+.beam { transform-origin: 100px 55px; animation: sway 6s ease-in-out infinite alternate; }
+@keyframes sway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+
+.login-box { width: 500px; background: var(--card); display: flex; flex-direction: column; justify-content: center; padding: 0 60px; animation: rise .7s ease both; }
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+.login-box h1 { color: var(--primary); font-size: 32px; margin-bottom: 8px; }
+.login-sub { color: var(--muted); margin-bottom: 28px; line-height: 1.5; }
+.login-btn { width: 100%; padding: 12px; margin-top: 6px; }
+.login-hint { margin-top: 24px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--border); padding-top: 14px; }
+@media (prefers-reduced-motion: reduce) { .beam, .login-box { animation: none; } }
+
+/* ===== 9. RESPONSIVE (tablet and phone) ===== */
+@media (max-width: 992px) {
+  .stats { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 768px) {
+  body { flex-direction: column; }
+  .sidebar { width: 100%; padding: 12px 0; display: flex; flex-wrap: wrap; }
+  .sidebar h2 { width: 100%; padding-bottom: 12px; margin-bottom: 6px; }
+  .sidebar a { border-left: none; border-bottom: 3px solid transparent; padding: 10px 16px; }
+  .sidebar a.active { border-bottom-color: var(--accent); }
+  .topbar { flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px 16px; }
+  .content { padding: 20px 16px; }
+  .card { overflow-x: auto; }
+  .toolbar { flex-wrap: wrap; }
+  .toolbar input { max-width: none; }
+  .modal { width: 92%; }
+  .login-art { display: none; }
+  .login-box { width: 100%; padding: 0 28px; }
+}
