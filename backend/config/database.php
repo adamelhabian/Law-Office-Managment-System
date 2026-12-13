@@ -2,9 +2,11 @@
 
 <?php
 
+// this class response for database connection
 class Database
 {
-    private $connection;
+    // ?PDO -> means datatype of this var will be PDO or null
+    private ?PDO $connection = null;
     // -> to use method and property of object
 
     public function connect()
@@ -14,6 +16,7 @@ class Database
         }
         // this function read file . ININ and retur associative array (dict in python)
         // __DIR__ : this magic constant in php return the full path of folder that this current file locate on
+
         $env = parse_ini_file(__DIR__ . '/../../.env', false, INI_SCANNER_RAW);
 
         if (!$env) {
@@ -44,3 +47,5 @@ class Database
         }
     }
 }
+
+?>
