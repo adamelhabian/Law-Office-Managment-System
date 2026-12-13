@@ -22,28 +22,30 @@ The system allows the office to manage clients, lawyers, legal cases, and appoin
 ## 3. Project Structure
 
 ```text
-project/
+Law-Office-Management-System/
 │
 ├── frontend/
-│   ├── index.html
+│   ├── fenalht.html
 │   ├── clients.html
 │   ├── cases.html
+│   ├── fenalcss.css
+│   ├── fenaljav.js
+│   │
 │   └── assets/
 │       ├── css/
 │       │   └── style.css
+│       │
 │       ├── js/
 │       │   └── main.js
+│       │
 │       └── images/
+│           └── .gitkeep
 │
 ├── backend/
+│   ├── index.php
+│   │
 │   ├── config/
 │   │   └── database.php
-│   │
-│   ├── models/
-│   │   ├── Client.php
-│   │   ├── Lawyer.php
-│   │   ├── CaseModel.php
-│   │   └── Appointment.php
 │   │
 │   ├── controllers/
 │   │   ├── DashboardController.php
@@ -52,11 +54,11 @@ project/
 │   │   ├── CaseController.php
 │   │   └── AppointmentController.php
 │   │
-│   ├── tests/
-│   │   ├── test_models.php
-│   │   └── test_crud.php
-│   │
-│   └── index.php
+│   └── models/
+│       ├── Client.php
+│       ├── Lawyer.php
+│       ├── CaseModel.php
+│       └── Appointment.php
 │
 ├── database/
 │   └── schema.sql
@@ -64,8 +66,20 @@ project/
 ├── .env
 ├── .env.example
 ├── .gitignore
+├── composer.json
 └── README.md
 ```
+
+### Folder Description
+
+- **frontend/**: Contains the HTML pages, CSS files, JavaScript files, and images.
+- **backend/**: Contains the PHP backend.
+- **config/**: Contains database connection settings.
+- **controllers/**: Handles application requests and communicates with models.
+- **models/**: Contains database queries and operations.
+- **database/**: Contains the SQL schema used to create the database.
+- **.env**: Stores local database credentials. Never upload this file to GitHub.
+- **.env.example**: Provides an example of the required environment variables.
 
 ## 4. Architecture
 
@@ -73,7 +87,7 @@ The project follows a simple MVC architecture.
 
 - **Model:** Handles database queries and operations.
 - **View:** Displays the frontend interface.
-- **Controller:** Handles requests, application logic, and communicates with Models.
+- **Controller:** Handles requests and application logic.
 
 The frontend communicates with the PHP backend through HTTP requests.
 
@@ -98,7 +112,7 @@ Stores client information.
 
 ### Lawyers
 
-Stores information about the lawyers working in the office.
+Stores information about lawyers working in the office.
 
 | Column         | Description          |
 | -------------- | -------------------- |
@@ -148,16 +162,16 @@ Stores appointments between clients and lawyers.
 - One case can have many appointments.
 - An appointment can exist without a related case.
 
-Foreign keys maintain relationships between the tables.
+Foreign keys maintain relationships between tables.
 
 ### Important Database Rules
 
 - IDs are generated automatically by PostgreSQL.
-- Do not manually insert IDs unless there is a specific reason.
-- Do not delete clients or lawyers that are referenced by existing cases or appointments.
+- Do not manually insert IDs unless necessary.
+- Do not delete clients or lawyers referenced by existing records.
 - Deleting a case sets the related appointment's `case_id` to `NULL`.
 
-### Database Schema File
+### Database Schema
 
 The SQL commands used to create the tables are stored in:
 
@@ -165,9 +179,7 @@ The SQL commands used to create the tables are stored in:
 database/schema.sql
 ```
 
-If the database structure needs to change, coordinate with the team and update the schema file.
-
-**Important:** The shared Supabase database is already created. Team members should not recreate the tables every time they clone the project.
+The shared Supabase database is already created. Team members should not recreate the tables every time they clone the project.
 
 ---
 
@@ -186,10 +198,43 @@ git clone YOUR_REPOSITORY_URL
 Move into the project folder:
 
 ```bash
-cd YOUR_PROJECT_FOLDER
+cd Law-Office-Managment-System
 ```
 
-## 7. Install PHP
+## 7. Set Up Supabase
+
+All team members use the same Supabase PostgreSQL database.
+
+### Step 1: Get Access
+
+Ask the project owner to invite you to the Supabase project.
+
+1. Open [Supabase Dashboard](https://supabase.com/dashboard).
+2. Sign in using your invited account.
+3. Open the Law Office Management System project.
+
+### Step 2: Get Database Credentials
+
+Inside Supabase:
+
+1. Open your project.
+2. Click **Connect**.
+3. Select the PostgreSQL connection details provided by the project owner.
+4. Copy the required database credentials.
+
+You need:
+
+- `DB_HOST`
+- `DB_PORT`
+- `DB_NAME`
+- `DB_USER`
+- `DB_PASSWORD`
+
+For this project, PHP connects to PostgreSQL using PDO with SSL enabled.
+
+**Important:** These are database credentials, not your Supabase account password.
+
+## 8. Install and Configure PHP
 
 We use XAMPP to install PHP locally.
 
@@ -201,29 +246,7 @@ We use XAMPP to install PHP locally.
 C:\xampp\php\php.exe
 ```
 
-### Add PHP to PATH (Recommended)
-
-Add this folder to your Windows Environment Variables:
-
-```text
-C:\xampp\php
-```
-
-Restart your terminal and check:
-
-```powershell
-php -v
-```
-
-If PHP is not recognized, use:
-
-```powershell
-C:\xampp\php\php.exe -v
-```
-
-## 8. Enable PostgreSQL Extensions
-
-PHP needs the PDO PostgreSQL extension to connect to Supabase.
+### Enable PostgreSQL Extensions
 
 Open:
 
@@ -231,7 +254,7 @@ Open:
 C:\xampp\php\php.ini
 ```
 
-Find these lines:
+Find:
 
 ```ini
 ;extension=pdo_pgsql
@@ -247,7 +270,7 @@ extension=pgsql
 
 Save the file.
 
-Make sure these files exist:
+Check that these files exist:
 
 ```text
 C:\xampp\php\ext\php_pdo_pgsql.dll
@@ -257,10 +280,10 @@ C:\xampp\php\ext\php_pgsql.dll
 Verify the extensions:
 
 ```powershell
-php -m
+C:\xampp\php\php.exe -m
 ```
 
-Look for:
+Make sure you can see:
 
 ```text
 PDO
@@ -268,42 +291,33 @@ pdo_pgsql
 pgsql
 ```
 
-If PHP is not in PATH:
+### Check PHP Installation
 
 ```powershell
-C:\xampp\php\php.exe -m
+C:\xampp\php\php.exe -v
 ```
 
-If the extensions do not appear, check which PHP configuration file your terminal is using:
+If PHP is added to your Windows PATH, you can simply use:
 
 ```powershell
-php --ini
+php -v
 ```
 
-## 9. Get Access to Supabase
+## 9. Configure the .env File
 
-All team members use the same Supabase project and database.
-
-Ask the project owner to invite you to the Supabase project.
-
-1. Open [Supabase Dashboard](https://supabase.com/dashboard).
-2. Sign in using your invited account.
-3. Open the Law Office Management System project.
-
-## 10. Configure the .env File
-
-The `.env` file stores database connection credentials.
+The `.env` file stores your local database connection credentials.
 
 It must be located in the project root:
 
 ```text
-project/
+Law-Office-Managment-System/
+│
 ├── .env
 ├── .env.example
 └── backend/
 ```
 
-### Step 1: Create your local .env file
+### Step 1: Create Your Local .env File
 
 Copy `.env.example`:
 
@@ -311,28 +325,9 @@ Copy `.env.example`:
 Copy-Item .env.example .env
 ```
 
-### Step 2: Get database credentials
+### Step 2: Add Your Database Credentials
 
-Inside Supabase:
-
-1. Open your project.
-2. Click **Connect**.
-3. Select the appropriate connection method.
-4. Use the connection details provided by the project owner.
-
-For this project, the PHP connection uses PostgreSQL through PDO with SSL required.
-
-You need:
-
-- DB_HOST
-- DB_PORT
-- DB_NAME
-- DB_USER
-- DB_PASSWORD
-
-### Step 3: Add credentials to .env
-
-Your `.env` should look like this:
+Open `.env` and update the values:
 
 ```env
 DB_HOST=your_supabase_host
@@ -342,7 +337,7 @@ DB_USER=your_supabase_user
 DB_PASSWORD=your_database_password
 ```
 
-Replace the example values with your actual credentials.
+Replace the example values with your actual Supabase database credentials.
 
 ### Important .env Rules
 
@@ -350,7 +345,7 @@ Replace the example values with your actual credentials.
 - Never put real passwords in `.env.example`.
 - Each team member creates their own local `.env`.
 - Keep `.env` in the project root.
-- Do not share database passwords in public repositories or messages.
+- Never share database passwords publicly.
 
 The `.gitignore` file must contain:
 
@@ -359,113 +354,95 @@ The `.gitignore` file must contain:
 /vendor/
 ```
 
-## 11. Test the Database Connection
+## 10. Test the Database Connection
 
-Before running the application, verify that PHP can connect to Supabase.
+Before running the application, make sure PHP can connect to Supabase.
 
-Run the existing connection test if available:
+You can test the connection using the project's database connection configuration.
 
-```powershell
-php backend/test_connection.php
-```
+The expected result is a successful database connection.
 
-Or use the model test:
-
-```powershell
-php backend/tests/test_models.php
-```
-
-Expected output from the connection test:
-
-```text
-Database connection: SUCCESS
-```
-
-If you receive a connection error, check:
+If you encounter an error, check:
 
 - Your `.env` credentials.
 - Your internet connection.
-- The PostgreSQL PDO extension.
+- The `pdo_pgsql` extension.
 - The database host and port.
+- SSL configuration in `database.php`.
 
-## 12. Run the Project
+## 11. Run the Project
 
-Open the terminal in the project root and run:
+The project uses PHP's built-in development server. You do not need to start Apache or use VS Code Live Server.
 
-```powershell
-php -S localhost:8000
-```
+### Step 1: Open the Project Root
 
-If PHP is not in PATH:
-
-```powershell
-C:\xampp\php\php.exe -S localhost:8000
-```
-
-Open the frontend:
+Open your terminal inside:
 
 ```text
-http://localhost:8000/frontend/index.html
+Law-Office-Managment-System/
 ```
 
-The backend entry point:
+### Step 2: Start the PHP Server
 
-```text
-http://localhost:8000/backend/index.php
-```
-
-Keep the terminal running while using the application.
-
-Press `Ctrl + C` to stop the server.
-
----
-
-# Testing Guide
-
-## 13. Test the Models
-
-The project includes test files inside:
-
-```text
-backend/tests/
-```
-
-### Test 1: Model Initialization and Read Operations
+Run:
 
 ```powershell
-php backend/tests/test_models.php
+php -S 127.0.0.1:8000
 ```
 
-This test checks:
-
-- Database connection.
-- Model initialization.
-- `getAll()` operations.
-
-An empty database should return zero records without errors.
-
-### Test 2: Full CRUD Operations
+If PHP is not added to PATH, use:
 
 ```powershell
-php backend/tests/test_crud.php
+C:\xampp\php\php.exe -S 127.0.0.1:8000
 ```
 
-This test checks:
+Keep the terminal open while using the application.
 
-- Create records.
-- Read records.
-- Update records.
-- Delete records.
+### Step 3: Open the Frontend
 
-The CRUD test uses a database transaction and rolls back the test changes after execution.
+Open your browser and visit:
 
-**Note:** PostgreSQL identity sequences may still advance after rollback, so gaps in generated IDs are normal.
+**Main Application:**
+
+```text
+http://127.0.0.1:8000/frontend/fenalht.html
+```
+
+**Other Pages:**
+
+```text
+http://127.0.0.1:8000/frontend/clients.html
+```
+
+```text
+http://127.0.0.1:8000/frontend/cases.html
+```
+
+### Step 4: Backend Entry Point
+
+The PHP backend entry point is:
+
+```text
+http://127.0.0.1:8000/backend/index.php
+```
+
+The frontend sends HTTP requests to the backend, which communicates with the Supabase database.
+
+### Step 5: Stop the Server
+
+When you finish working, return to the terminal and press:
+
+```text
+Ctrl + C
+```
+
+**Important:** If port `8000` is already being used, choose another port, such as `8001`, and update the application URL accordingly.
 
 ---
 
 # Team Collaboration Rules
 
-## 14. Working with the Shared Database
+## 12. Working with the Shared Database
 
 All team members work with the same Supabase database.
 
@@ -477,11 +454,11 @@ All team members work with the same Supabase database.
 - Use test data carefully because the database is shared.
 - Do not run destructive SQL commands without team approval.
 
-## 15. Git and GitHub Rules
+## 13. Git and GitHub Rules
 
 - Create a separate branch for each feature.
 - Commit your changes with clear messages.
-- Do not commit `.env`.
+- Never commit `.env`.
 - Pull the latest changes before starting new work.
 - Communicate database schema changes to the team.
 
@@ -499,26 +476,28 @@ git commit -m "feat: add appointment management"
 git push origin feature/appointments
 ```
 
-## 16. Composer
+## 14. Composer
 
 Composer is PHP's dependency manager.
 
-The current project uses PDO and PHP built-in functions, so Composer is not required for the current database connection or Models.
+The current project uses PDO and native PHP functions. Composer is not required for the current database connection or application functionality.
 
-If external PHP packages are added in the future, Composer can be used to install and manage them.
+If external PHP packages are added in the future, Composer can be used to manage them.
 
 ---
 
-## Troubleshooting
+# Troubleshooting
 
-| Problem                    | Possible Solution                                        |
-| -------------------------- | -------------------------------------------------------- |
-| `php is not recognized`    | Add XAMPP PHP to PATH or use its full path               |
-| `could not find driver`    | Enable `pdo_pgsql`                                       |
-| Database connection failed | Check `.env` credentials                                 |
-| `.env` file not found      | Make sure it is in the project root                      |
-| Foreign key violation      | Check that the referenced client, lawyer, or case exists |
-| Port already in use        | Use another port, such as `8001`                         |
+| Problem                    | Possible Solution                          |
+| -------------------------- | ------------------------------------------ |
+| `php is not recognized`    | Add XAMPP PHP to PATH or use its full path |
+| `could not find driver`    | Enable `pdo_pgsql`                         |
+| Database connection failed | Check `.env` credentials                   |
+| `.env` file not found      | Make sure it is in the project root        |
+| Foreign key violation      | Check that the referenced record exists    |
+| Port already in use        | Use another port, such as `8001`           |
+| Frontend does not open     | Check the PHP server and frontend URL      |
+| API requests fail          | Check the backend URL and browser console  |
 
 ## Need Help?
 
