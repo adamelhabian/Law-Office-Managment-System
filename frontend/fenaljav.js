@@ -1,23 +1,36 @@
-/* ===== 1. DATA (saved in the browser with localStorage) ===== */
-var sample = {
-  clients: [
-    { id: 1, name: "Ahmed Hassan", phone: "01012345678", email: "ahmed@example.com", address: "Mansoura" },
-    { id: 2, name: "Mona Ibrahim", phone: "01198765432", email: "", address: "Cairo" }
-  ],
-  lawyers: [
-    { id: 1, name: "Sara Adel", phone: "01001112233", email: "sara@lawoffice.com", specialization: "Family Law" },
-    { id: 2, name: "Omar Nabil", phone: "01122334455", email: "", specialization: "Criminal Law" }
-  ],
-  cases: [
-    { id: 1, title: "Property Dispute", client_id: 1, case_date: "2026-10-12", status: "In Progress", description: "Family apartment." },
-    { id: 2, title: "Contract Review", client_id: 2, case_date: "2026-11-02", status: "Pending", description: "" }
-  ],
-  appointments: [
-    { id: 1, client_id: 1, lawyer_id: 1, case_id: 1, appt_date: "2026-12-15", appt_time: "10:00", status: "Scheduled" }
-  ]
-};
-// Use the saved data. If there is none, use the sample data.
-var data = JSON.parse(localStorage.getItem("lawData")) || sample;
+/* ===== 1. DATA (comes from the PHP backend, stored in the cloud database) ===== */
+var API = "../backend/index.php";
+var data = { clients: [], lawyers: [], cases: [], appointments: [] };
+
+// Sends one request to the backend. Returns null (and shows the error) if it fails.
+async function api(resource, method, id, body) {
+  var url = API + "?resource=" + resource + (id ? "&id=" + id : "");
+  var options = { method: method || "GET", cache: "no-store" };
+  if (body) {
+    options.headers = { "Content-Type": "application/json" };
+    options.body = JSON.stringify(body);
+  }
+  try {
+    var response = await fetch(url, options);
+    var result = await response.json();
+    if (!response.ok) {
+      showMessage(result.error || "Something went wrong.", "#DC3545");
+      return null;
+    }
+    return result;
+  } catch (error) {
+    showMessage("Cannot reach the server.", "#DC3545");
+    return null;
+  }
+}
+// Loads all four lists from the database
+async function loadData() {
+  var names = ["clients", "lawyers", "cases", "appointments"];
+  var results = await Promise.all(names.map(function (name) { return api(name); }));
+  for (var i = 0; i < names.length; i++) {
+    if (results[i] !== null) data[names[i]] = results[i];
+  }
+}
 
 /* ===== 2. DESCRIPTION OF EACH PAGE =====
    One list of fields per page, so the same functions work for all four. */
@@ -31,6 +44,7 @@ var pages = {
   cases: { title: "Cases", one: "Case", search: ["title"], fields: [
     { key: "title", label: "Case Title", type: "text", required: true },
     { key: "client_id", label: "Client", type: "select", list: "clients", required: true },
+    { key: "lawyer_id", label: "Lawyer", type: "select", list: "lawyers", required: true },
     { key: "case_date", label: "Case Date", type: "date" },
     { key: "status", label: "Status", type: "select", options: ["Pending", "In Progress", "Closed"], required: true },
     { key: "description", label: "Description", type: "textarea", hidden: true }
@@ -45,8 +59,8 @@ var pages = {
     { key: "client_id", label: "Client", type: "select", list: "clients", required: true },
     { key: "lawyer_id", label: "Lawyer", type: "select", list: "lawyers", required: true },
     { key: "case_id", label: "Case", type: "select", list: "cases" },
-    { key: "appt_date", label: "Date", type: "date", required: true },
-    { key: "appt_time", label: "Time", type: "time", required: true },
+    { key: "appointment_date", label: "Date", type: "date", required: true },
+    { key: "appointment_time", label: "Time", type: "time", required: true },
     { key: "status", label: "Status", type: "select", options: ["Scheduled", "Completed", "Cancelled"], required: true }
   ] }
 };
@@ -57,9 +71,6 @@ var editId = 0; // 0 means we are adding a new record
 /* ===== 3. SMALL HELPERS ===== */
 function get(id) {
   return document.getElementById(id);
-}
-function saveData() {
-  localStorage.setItem("lawData", JSON.stringify(data));
 }
 // Returns the record with this id, or null if it does not exist
 function find(listName, id) {
@@ -74,7 +85,9 @@ function textOf(key, value) {
   if (key === "client_id") item = find("clients", value);
   else if (key === "lawyer_id") item = find("lawyers", value);
   else if (key === "case_id") item = find("cases", value);
-  else return value === "" ? "-" : String(value);
+  else if (value === null || value === undefined || value === "") return "-";
+  else if (key === "appointment_time") return value.slice(0, 5); // 10:00:00 -> 10:00
+  else return String(value);
   if (item === null) return "-";
   return item.name || item.title; // clients and lawyers have a name, cases have a title
 }
@@ -108,7 +121,7 @@ function showMessage(text, color) {
 }
 
 /* ===== 4. PAGES ===== */
-function showPage(name) {
+async function showPage(name) {
   get("link-" + currentPage).className = "";
   currentPage = name;
   get("link-" + name).className = "active";
@@ -116,7 +129,7 @@ function showPage(name) {
   get("listPage").style.display = name === "dashboard" ? "none" : "block";
   if (name === "dashboard") {
     get("pageTitle").textContent = "Dashboard";
-    showDashboard();
+    await showDashboard();
   } else {
     get("pageTitle").textContent = pages[name].title;
     get("addButton").textContent = "+ Add " + pages[name].one;
@@ -124,34 +137,31 @@ function showPage(name) {
     get("search").placeholder = "Search " + name + "...";
     get("statusFilter").value = "";
     get("statusFilter").style.display = name === "cases" ? "block" : "none";
-    showTable();
+    get("tableHead").innerHTML = "";
+    get("tableBody").innerHTML = "";
+    await loadData();
+    if (currentPage === name) showTable(); // the user may have changed page while loading
   }
 }
-function countCases(status) {
-  var count = 0;
-  for (var i = 0; i < data.cases.length; i++) {
-    if (data.cases[i].status === status) count++;
-  }
-  return count;
-}
-// Shows the newest 5 records (the newest are at the end of the list)
-function showRecent(listName, bodyId, keys) {
+function showRecent(list, bodyId, keys) {
   var body = get(bodyId);
   body.innerHTML = "";
-  var list = data[listName];
-  for (var i = list.length - 1; i >= 0 && i >= list.length - 5; i--) {
+  for (var i = 0; i < list.length; i++) {
     addRow(body, list[i], keys);
   }
 }
-function showDashboard() {
-  get("totalClients").textContent = data.clients.length;
-  get("totalLawyers").textContent = data.lawyers.length;
-  get("totalCases").textContent = data.cases.length;
-  get("pendingCases").textContent = countCases("Pending");
-  get("progressCases").textContent = countCases("In Progress");
-  get("closedCases").textContent = countCases("Closed");
-  showRecent("cases", "recentCases", ["id", "title", "client_id", "status"]);
-  showRecent("appointments", "recentAppointments", ["id", "client_id", "lawyer_id", "appt_date", "appt_time", "status"]);
+async function showDashboard() {
+  var stats = await api("dashboard");
+  if (stats === null) return;
+  get("totalClients").textContent = stats.total_clients;
+  get("totalLawyers").textContent = stats.total_lawyers;
+  get("totalCases").textContent = stats.total_cases;
+  get("pendingCases").textContent = stats.pending_cases;
+  get("progressCases").textContent = stats.progress_cases;
+  get("closedCases").textContent = stats.closed_cases;
+  // the backend already sends the client and lawyer names
+  showRecent(stats.recent_cases, "recentCases", ["id", "title", "client_name", "status"]);
+  showRecent(stats.recent_appointments, "recentAppointments", ["id", "client_name", "lawyer_name", "appointment_date", "appointment_time", "status"]);
 }
 
 /* ===== 5. TABLE, SEARCH AND FILTER ===== */
@@ -237,7 +247,9 @@ function addInput(prefix, field, value) {
       input.add(new Option(text, list[j].id));
     }
   }
-  if (value !== undefined && value !== 0) input.value = value; // 0 = no case chosen
+  if (value !== undefined && value !== null) {
+    input.value = field.type === "time" ? value.slice(0, 5) : value;
+  }
   addElement(row, "div", "").id = input.id + "_error";
   get(input.id + "_error").className = "error-text";
 }
@@ -277,44 +289,33 @@ function readForm(prefix, fields) {
     else if (fields[i].type === "email" && value !== "" && !value.includes("@")) error = "Enter a valid email.";
     get(input.id + "_error").textContent = error;
     if (error !== "") isValid = false;
-    item[fields[i].key] = fields[i].list ? Number(value) : value; // ids are numbers
+    if (fields[i].list) value = value === "" ? null : Number(value); // ids are numbers
+    item[fields[i].key] = value;
   }
   return isValid ? item : null;
 }
-// New id = biggest id + 1
-function newId(listName) {
-  var biggest = 0;
-  for (var i = 0; i < data[listName].length; i++) {
-    if (data[listName][i].id > biggest) biggest = data[listName][i].id;
-  }
-  return biggest + 1;
-}
-function save() {
+async function save() {
   var item = readForm("f_", pages[currentPage].fields);
   var needsCase = currentPage === "clients" && editId === 0;
   var firstCase = needsCase ? readForm("c_", pages.cases.fields) : null;
   if (item === null || (needsCase && firstCase === null)) return;
 
   // the chosen case must belong to the chosen client
-  if (currentPage === "appointments" && item.case_id !== 0 && find("cases", item.case_id).client_id !== item.client_id) {
+  if (currentPage === "appointments" && item.case_id !== null && find("cases", item.case_id).client_id !== item.client_id) {
     get("f_case_id_error").textContent = "This case belongs to another client.";
     return;
   }
+  if (needsCase) item.first_case = firstCase; // saved together with the client
 
-  if (editId === 0) {
-    item.id = newId(currentPage);
-    data[currentPage].push(item);
-    if (needsCase) {
-      firstCase.id = newId("cases");
-      firstCase.client_id = item.id;
-      data.cases.push(firstCase);
-    }
-  } else {
-    var old = find(currentPage, editId);
-    for (var key in item) old[key] = item[key];
-  }
-  saveData();
+  get("saveButton").disabled = true; // stops a double click from saving twice
+  var result = editId === 0
+    ? await api(currentPage, "POST", 0, item)
+    : await api(currentPage, "PUT", editId, item);
+  get("saveButton").disabled = false;
+  if (result === null) return; // keep the form open so the user can fix it
+
   closePopup();
+  await loadData();
   showTable();
   showMessage("Saved successfully.", "#198754");
 }
@@ -345,37 +346,16 @@ function view(id) {
     addElement(body, "h3", "Appointments");
     for (var k = 0; k < data.appointments.length; k++) {
       var a = data.appointments[k];
-      if (a.lawyer_id === id) addElement(body, "p", a.appt_date + " " + a.appt_time + " - " + textOf("client_id", a.client_id) + " - " + a.status);
+      if (a.lawyer_id === id) addElement(body, "p", a.appointment_date + " " + textOf("appointment_time", a.appointment_time) + " - " + textOf("client_id", a.client_id) + " - " + a.status);
     }
   }
 }
-// Is this id used inside another list?
-function isUsed(listName, key, id) {
-  for (var i = 0; i < data[listName].length; i++) {
-    if (data[listName][i][key] === id) return true;
-  }
-  return false;
-}
-function remove(id) {
-  if (currentPage === "clients" && (isUsed("cases", "client_id", id) || isUsed("appointments", "client_id", id))) {
-    return showMessage("Cannot delete: this client has cases or appointments.", "#DC3545");
-  }
-  if (currentPage === "lawyers" && isUsed("appointments", "lawyer_id", id)) {
-    return showMessage("Cannot delete: this lawyer has appointments.", "#DC3545");
-  }
+async function remove(id) {
   if (!confirm("Are you sure you want to delete this record?")) return;
-
-  var list = data[currentPage];
-  for (var i = 0; i < list.length; i++) {
-    if (list[i].id === id) list.splice(i, 1); // remove 1 item at position i
-  }
-  // appointments of a deleted case are kept, but without a case
-  if (currentPage === "cases") {
-    for (var j = 0; j < data.appointments.length; j++) {
-      if (data.appointments[j].case_id === id) data.appointments[j].case_id = 0;
-    }
-  }
-  saveData();
+  // the database refuses to delete a record that is still used
+  var result = await api(currentPage, "DELETE", id);
+  if (result === null) return;
+  await loadData();
   showTable();
   showMessage("Deleted successfully.", "#198754");
 }
